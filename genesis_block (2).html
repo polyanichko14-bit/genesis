@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Как устроено всё</title>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #ffffff;
+    color: #111111;
+    font-family: 'Geologica', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 60px 30px 100px;
+  }
+
+  .cover {
+    text-align: center;
+    padding: 60px 0 80px;
+    border-bottom: 3px solid #111;
+    margin-bottom: 70px;
+  }
+
+  .cover-tag {
+    font-size: 11px;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 24px;
+  }
+
+  .cover h1 {
+    font-size: clamp(32px, 7vw, 64px);
+    font-weight: 900;
+    line-height: 1.05;
+    margin-bottom: 24px;
+    color: #111;
+  }
+
+  .cover h1 span {
+    display: block;
+    color: #0055cc;
+  }
+
+  .cover-desc {
+    font-size: 18px;
+    color: #444;
+    max-width: 540px;
+    margin: 0 auto;
+    font-weight: 300;
+  }
+
+  .section-title {
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: #0055cc;
+    margin-bottom: 30px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .big-idea {
+    background: #f0f5ff;
+    border-left: 5px solid #0055cc;
+    padding: 30px 35px;
+    margin-bottom: 70px;
+  }
+
+  .big-idea p {
+    font-size: 20px;
+    line-height: 1.7;
+    color: #111;
+  }
+
+  .big-idea strong { color: #0055cc; }
+
+  .chain { margin-bottom: 70px; }
+
+  .chain-item {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 0 24px;
+  }
+
+  .spine {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 3px solid #0055cc;
+    background: #fff;
+    flex-shrink: 0;
+    z-index: 1;
+  }
+
+  .dot.first {
+    background: #0055cc;
+    width: 22px;
+    height: 22px;
+    box-shadow: 0 0 0 5px rgba(0,85,204,0.15);
+  }
+
+  .spine-line {
+    width: 3px;
+    flex: 1;
+    min-height: 24px;
+    background: #dde8ff;
+  }
+
+  .card {
+    background: #fafafa;
+    border: 1px solid #e8e8e8;
+    padding: 22px 26px;
+    margin-bottom: 12px;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: #0055cc; }
+  .card.first { background: #f0f5ff; border-color: #0055cc; }
+
+  .card-level {
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #0055cc;
+    margin-bottom: 6px;
+    opacity: 0.7;
+  }
+
+  .card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #111;
+    margin-bottom: 8px;
+  }
+
+  .card-text {
+    font-size: 14px;
+    color: #444;
+    line-height: 1.7;
+    margin-bottom: 8px;
+  }
+
+  .card-example {
+    font-size: 13px;
+    color: #0055cc;
+    background: #e8f0ff;
+    padding: 8px 12px;
+  }
+
+  .break-block { margin-bottom: 70px; }
+
+  .break-box {
+    border: 2px solid #cc2200;
+    padding: 30px;
+    background: #fff8f7;
+    margin-bottom: 20px;
+  }
+
+  .break-box h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #cc2200;
+    margin-bottom: 16px;
+  }
+
+  .break-box p {
+    font-size: 15px;
+    color: #333;
+    line-height: 1.8;
+    margin-bottom: 10px;
+  }
+
+  .flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 20px 24px;
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    font-size: 13px;
+    line-height: 2;
+  }
+
+  .flow-step { color: #111; font-weight: 500; }
+  .flow-arrow { color: #0055cc; font-weight: 700; }
+  .flow-break { color: #cc2200; font-weight: 700; text-decoration: line-through; }
+  .flow-result { color: #cc2200; font-weight: 700; }
+
+  .examples-block { margin-bottom: 70px; }
+
+  .ex-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 580px) { .ex-grid { grid-template-columns: 1fr; } }
+
+  .ex-card { padding: 22px; border: 1px solid #ddd; }
+  .ex-card.real { border-color: #0055cc; background: #f0f5ff; }
+  .ex-card.fake { border-color: #cc2200; background: #fff8f7; }
+
+  .ex-tag {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  .ex-card.real .ex-tag { color: #0055cc; }
+  .ex-card.fake .ex-tag { color: #cc2200; }
+
+  .ex-name { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #111; }
+  .ex-text { font-size: 13px; color: #555; line-height: 1.7; }
+
+  .fix-block { margin-bottom: 70px; }
+
+  .fix-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  @media (max-width: 580px) { .fix-steps { grid-template-columns: 1fr; } }
+
+  .fix-card { border: 1px solid #ddd; padding: 24px; text-align: center; }
+
+  .fix-num {
+    font-size: 40px;
+    font-weight: 900;
+    color: #dde8ff;
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .fix-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0055cc;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .fix-text { font-size: 13px; color: #555; line-height: 1.7; }
+
+  .test-block {
+    background: #111;
+    color: #fff;
+    padding: 40px;
+    margin-bottom: 70px;
+  }
+
+  .test-block .section-title { color: #5599ff; border-color: #333; }
+
+  .test-question {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .test-question em { color: #5599ff; font-style: normal; }
+  .test-hint { font-size: 14px; color: #888; line-height: 1.7; }
+
+  .final {
+    text-align: center;
+    padding: 60px 0 0;
+    border-top: 3px solid #111;
+  }
+
+  .final p {
+    font-size: 22px;
+    font-weight: 300;
+    line-height: 1.7;
+    color: #111;
+    max-width: 560px;
+    margin: 0 auto 14px;
+  }
+
+  .final strong { font-weight: 700; }
+
+  .final-tag {
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: #aaa;
+    margin-top: 30px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="cover">
+    <div class="cover-tag">Схема для любого человека</div>
+    <h1>Как устроено<span>всё вокруг</span></h1>
+    <p class="cover-desc">Один простой принцип объясняет атом, живую клетку, государство и твою жизнь. Читай по порядку.</p>
+  </div>
+
+  <div class="big-idea">
+    <p>В основе всего — только два состояния: <strong>есть</strong> и <strong>нет</strong>. Единица и ноль.<br><br>
+    Из этих двух состояний, последовательно складываясь одно на другое, возникает абсолютно всё: атомы, клетки, деревья, люди, города, законы.<br><br>
+    Это как конструктор из двух деталей — но если складывать их правильно и достаточно долго, можно построить что угодно.</p>
+  </div>
+
+  <div class="chain">
+    <div class="section-title">Шаг за шагом — от начала до тебя</div>
+
+    <div class="chain-item">
+      <div class="spine"><div class="dot first"></div><div class="spine-line"></div></div>
+      <div><div class="card first">
+        <div class="card-level">Начало всего</div>
+        <div class="card-title">Источник — то что просто есть</div>
+        <div class="card-text">Представь бесконечное пространство которое просто существует. Оно никем не создано. У него нет цели. Оно просто есть — и из него появляется всё остальное.</div>
+        <div class="card-example">Это как тишина до того как зазвучала музыка. Тишина уже есть — звук ещё не начался.</div>
+      </div></div>
+    </div>
+
+    <div class="chain-item">
+      <div class="spine"><div class="dot"></div><div class="spine-line"></div></div>
+      <div><div class="card">
+        <div class="card-level">Шаг 1</div>
+        <div class="card-title">Первое движение — туда и обратно</div>
+        <div class="card-text">В этом пространстве появляется первое движение — туда и обратно. Как качели. Это и есть: есть / нет, 1 / 0. Из этого простого движения начинает строиться всё.</div>
+        <div class="card-example">Камень брошен в воду — пошли круги. Одно движение порождает волну за волной. Больше ничего не нужно.</div>
+      </div></div>
+    </div>
+
+    <div class="chain-item">
+      <div class="spine"><div class="dot"></div><div class="spine-line"></div></div>
+      <div><div class="card">
+        <div class="card-level">Шаг 2</div>
+        <div class="card-title">Вещество — это просто замёрзшее движение</div>
+        <div class="card-text">Когда движение замедляется и фиксируется — возникает частица, атом, молекула. То что мы называем "твёрдым" — это просто очень медленное движение. Стол, камень, твоё тело — это застывшее движение.</div>
+        <div class="card-example">Лёд и пар — это одна и та же вода. Только разная скорость движения молекул. Больше никакой разницы.</div>
+      </div></div>
+    </div>
+
+    <div class="chain-item">
+      <div class="spine"><div class="dot"></div><div class="spine-line"></div></div>
+      <div><div class="card">
+        <div class="card-level">Шаг 3</div>
+        <div class="card-title">ДНК — первая запись живого</div>
+        <div class="card-text">Появляется жизнь. И у неё есть своя инструкция — ДНК. Это книга с полным кодом того каким должен быть организм. Каждая клетка тела хранит эту книгу целиком. Каждая знает что делать — без начальника.</div>
+        <div class="card-example">Рак — это когда одна клетка потеряла связь с общей инструкцией и начала жить по своей. Она не злая. Она просто оторвалась от начала цепочки — и разрушает всё вокруг.</div>
+      </div></div>
+    </div>
+
+    <div class="chain-item">
+      <div class="spine"><div class="dot"></div><div class="spine-line"></div></div>
+      <div><div class="card">
+        <div class="card-level">Шаг 4</div>
+        <div class="card-title">Организм — миллиарды без начальника</div>
+        <div class="card-text">Миллиарды клеток работают вместе. Никто никому не командует. Каждая просто следует одной и той же исходной инструкции. Поэтому тело работает точно — пока инструкция не нарушена.</div>
+        <div class="card-example">Сердце не спрашивает мозг разрешения биться. Оно просто следует коду. Каждую секунду. Без совещаний и согласований.</div>
+      </div></div>
+    </div>
+
+    <div class="chain-item">
+      <div class="spine"><div class="dot"></div><div class="spine-line"></div></div>
+      <div><div class="card">
+        <div class="card-level">Шаг 5</div>
+        <div class="card-title">Человек — единственный кто может нарушить цепочку</div>
+        <div class="card-text">Человек получил особую способность — ум. Ум умеет создавать собственные правила, отдельные от природы. Это мощный инструмент. И главная ловушка одновременно.</div>
+        <div class="card-example">Животное не может решить что гравитация не работает. Человек может убедить себя в чём угодно. И начать строить жизнь по выдуманным правилам — оторвавшись от начала цепочки.</div>
+      </div></div>
+    </div>
+
+    <div class="chain-item">
+      <div class="spine"><div class="dot"></div></div>
+      <div><div class="card">
+        <div class="card-level">Шаг 6</div>
+        <div class="card-title">Твои действия — ты пишешь свою цепочку</div>
+        <div class="card-text">Каждый твой выбор — новое звено в цепочке. Оно либо продолжает цепочку от самого начала — либо создаёт отдельную ветку. Ветки оторванные от начала разрушаются сами. Это не наказание. Это просто физика.</div>
+        <div class="card-example">Дерево которое тянется к свету не выбирает — оно просто следует исходному коду. И вырастает сильным. Дерево которое растёт в тень — засыхает. Без злого умысла.</div>
+      </div></div>
+    </div>
+
+  </div>
+
+  <div class="break-block">
+    <div class="section-title">Что происходит когда цепочка рвётся</div>
+
+    <div class="break-box">
+      <h3>Почему у людей не получается</h3>
+      <p>Ум человека видит только готовые вещи — но не видит из чего они сделаны и как возникли. Он берёт любую точку и объявляет её "началом". Придумывает правила. Называет это "моя правда" или "так принято".</p>
+      <p>Результат: люди живут по выдуманным правилам оторванным от природы. Они строят системы которые идут против естественного порядка. Такие системы всегда разрушаются — рано или поздно.</p>
+      <p>Коррупция, войны, пустые жизни — это не случайность. Это следствие одного: люди строят от неправильной точки.</p>
+    </div>
+
+    <div class="flow">
+      <span class="flow-step">Источник</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">движение</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">вещество</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">жизнь</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">человек</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-break">ум придумывает своё начало</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-result">система разрушается</span>
+    </div>
+  </div>
+
+  <div class="examples-block">
+    <div class="section-title">Как отличить настоящее от выдуманного</div>
+
+    <p style="margin-bottom: 24px; color: #444; font-size: 15px;">Задай один вопрос к любому правилу:<br><strong>«Это работает потому что все договорились — или потому что иначе просто не бывает?»</strong></p>
+
+    <div class="ex-grid">
+      <div class="ex-card real">
+        <div class="ex-tag">✓ Настоящее — работает само</div>
+        <div class="ex-name">Гравитация</div>
+        <div class="ex-text">Работает везде одинаково. Не нужны законы и армии чтобы она работала. Нельзя отменить голосованием.</div>
+      </div>
+      <div class="ex-card real">
+        <div class="ex-tag">✓ Настоящее — работает само</div>
+        <div class="ex-name">Вода течёт вниз</div>
+        <div class="ex-text">Всегда. В любой стране. При любом правительстве. Ни один президент не изменит это указом.</div>
+      </div>
+      <div class="ex-card fake">
+        <div class="ex-tag">✗ Выдуманное — держится на договорённости</div>
+        <div class="ex-name">Право собственности</div>
+        <div class="ex-text">Работает только там где люди договорились его признавать. Нужны документы, суды, полиция. Без этого — просто бумажка.</div>
+      </div>
+      <div class="ex-card fake">
+        <div class="ex-tag">✗ Выдуманное — держится на договорённости</div>
+        <div class="ex-name">Деньги</div>
+        <div class="ex-text">Стоят столько сколько все согласились считать. Убери согласие — это просто бумага. В истории менялось тысячи раз.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fix-block">
+    <div class="section-title">Что делать если что-то не работает</div>
+    <div class="fix-steps">
+      <div class="fix-card">
+        <div class="fix-num">01</div>
+        <div class="fix-title">Найди где оторвалось</div>
+        <div class="fix-text">Не борись с последствиями. Ищи точку где ты начал строить от выдуманного правила а не от реального.</div>
+      </div>
+      <div class="fix-card">
+        <div class="fix-num">02</div>
+        <div class="fix-title">Вернись туда</div>
+        <div class="fix-text">Честно признай: здесь я строил не от того начала. Не нужно бороться с тем что уже построено. Просто вернись к точке разрыва.</div>
+      </div>
+      <div class="fix-card">
+        <div class="fix-num">03</div>
+        <div class="fix-title">Начни снова</div>
+        <div class="fix-text">Строй от настоящей точки. Шаг за шагом. Проверяй каждое звено: это работает само — или только пока все соглашаются?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="test-block">
+    <div class="section-title">Один вопрос который меняет всё</div>
+    <div class="test-question">Перед любым решением в жизни спроси себя:<br><em>«Это настоящее — или я просто так привык?»</em></div>
+    <div class="test-hint">То что настоящее — не требует постоянных усилий чтобы держаться. Оно работает само. Если тебе нужно постоянно объяснять, защищать или доказывать — скорее всего ты держишься за выдуманное начало.</div>
+  </div>
+
+  <div class="final">
+    <p>Использование рождается из действия.<br><strong>Остановился — освободил место следующему.</strong></p>
+    <p>Как дыхание.<br>Пока дышишь — воздух твой.</p>
+    <div class="final-tag">Протокол Динамического Узла — v1.0</div>
+  </div>
+
+</div>
+</body>
+</html>
